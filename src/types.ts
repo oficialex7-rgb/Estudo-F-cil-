@@ -1,4 +1,4 @@
-export type Subject = 'Matemática' | 'Português' | 'História' | 'Geografia' | 'Biologia' | 'Física' | 'Química' | 'Filosofia' | 'Sociologia' | 'Inglês';
+export type Subject = 'Matemática' | 'Português' | 'História' | 'Geografia' | 'Biologia' | 'Física' | 'Química' | 'Filosofia' | 'Sociologia' | 'Inglês' | 'Espanhol' | 'Artes';
 
 export interface Question {
   id: string;
@@ -21,4 +21,32 @@ export interface SubjectData {
   questions: Question[];
 }
 
-export type ViewState = 'dashboard' | 'summary' | 'quiz' | 'result';
+export type ViewState = 'dashboard' | 'summary' | 'quiz' | 'result' | 'history' | 'ai-response' | 'roadmap';
+
+export interface StudyGoal {
+  subject: Subject;
+  hoursPerWeek: number;
+  priority: 'low' | 'medium' | 'high';
+}
+
+export interface StudyPlan {
+  id: string;
+  weeklyGoal: string;
+  schedule: {
+    day: string;
+    sessions: {
+      time: string;
+      subject: Subject;
+      topic: string;
+      activity: string;
+    }[];
+  }[];
+  tips: string[];
+}
+
+export interface ChatMessage {
+  id: string;
+  question: string;
+  answer: string;
+  timestamp: number;
+}

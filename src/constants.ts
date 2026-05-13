@@ -1,5 +1,18 @@
 import { SubjectData } from './types';
 
+export const STUDY_TIPS = [
+  "A técnica Pomodoro (25 min de estudo, 5 min de pausa) ajuda a manter o foco.",
+  "Explique o que você aprendeu para alguém. Ensinar é a melhor forma de aprender!",
+  "Mantenha seu local de estudo organizado para evitar distrações.",
+  "Durma bem! O sono é essencial para consolidar a memória do que foi estudado.",
+  "Faça revisões periódicas. Não deixe para estudar tudo na véspera da prova.",
+  "Beba água e alimente-se bem durante as sessões de estudo.",
+  "Desligue as notificações do celular enquanto estiver focado nos livros.",
+  "Mapas mentais são ótimos para visualizar conexões entre diferentes temas.",
+  "Pratique com exercícios! A teoria sem prática é esquecida rapidamente.",
+  "Defina metas pequenas e realistas para cada dia de estudo."
+];
+
 export const SUBJECTS_DATA: SubjectData[] = [
   {
     id: 'Matemática',
@@ -791,6 +804,68 @@ export const SUBJECTS_DATA: SubjectData[] = [
         options: ['Puxar', 'Empurrar', 'Pular', 'Parar'],
         correctAnswer: 1,
         explanation: '"Push" significa empurrar. Puxar é "Pull".'
+      }
+    ]
+  },
+  {
+    id: 'Espanhol',
+    icon: 'Languages',
+    color: 'bg-red-600',
+    summaries: [
+      {
+        title: 'Artículos y Pronombres',
+        content: 'Uso de los artículos definidos (el, la, los, las) and pronombres personales en español.'
+      },
+      {
+        title: 'Falsos Amigos',
+        content: 'Palabras que se parecen al português mas têm significados distintos (ej: "vaso" es copo, "apellido" es sobrenome).'
+      }
+    ],
+    questions: [
+      {
+        id: 'e1',
+        text: '¿Cómo se dice "Copo" en español?',
+        options: ['Copo', 'Vaso', 'Taza', 'Copa'],
+        correctAnswer: 1,
+        explanation: '"Vaso" es el recipiente para beber agua. "Copo" en português es "Vaso" en español.'
+      },
+      {
+        id: 'e2',
+        text: '¿Cuál es el plural de "el lápiz"?',
+        options: ['los lápiz', 'los lápices', 'el lápices', 'los lapizes'],
+        correctAnswer: 1,
+        explanation: 'Palabras terminadas en "z" cambian por "ces" en el plural.'
+      }
+    ]
+  },
+  {
+    id: 'Artes',
+    icon: 'Palette',
+    color: 'bg-rose-500',
+    summaries: [
+      {
+        title: 'Renascimento',
+        content: 'Período artístico marcado pela redescoberta da cultura clássica e o uso da perspectiva.'
+      },
+      {
+        title: 'Arte Moderna',
+        content: 'Movimentos como Cubismo, Surrealismo e Impressionismo que romperam com as tradições acadêmicas.'
+      }
+    ],
+    questions: [
+      {
+        id: 'a1',
+        text: 'Quem pintou a "Mona Lisa"?',
+        options: ['Michelangelo', 'Leonardo da Vinci', 'Rafael', 'Donatello'],
+        correctAnswer: 1,
+        explanation: 'Leonardo da Vinci é o autor desta que é possivelmente a pintura mais famosa do mundo.'
+      },
+      {
+        id: 'a2',
+        text: 'O Cubismo foi liderado por qual artista?',
+        options: ['Claude Monet', 'Salvador Dalí', 'Pablo Picasso', 'Vincent van Gogh'],
+        correctAnswer: 2,
+        explanation: 'Picasso foi o principal expoente do Cubismo, que fragmenta a realidade em formas geométricas.'
       }
     ]
   }
