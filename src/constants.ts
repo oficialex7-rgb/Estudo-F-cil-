@@ -182,6 +182,65 @@ export const SUBJECTS_DATA: SubjectData[] = [
     ]
   },
   {
+    id: 'Ciências',
+    icon: 'Microscope',
+    color: 'bg-emerald-500',
+    summaries: [
+      {
+        title: 'Sistema Solar',
+        content: 'O Sistema Solar é composto pelo Sol, oito planetas principais, satélites, asteroides e cometas.'
+      },
+      {
+        title: 'Meio Ambiente',
+        content: 'Estuda a preservação dos recursos naturais e o impacto da atividade humana na biodiversidade.'
+      }
+    ],
+    questions: [
+      {
+        id: 'c1',
+        text: 'Qual o maior planeta do Sistema Solar?',
+        options: ['Terra', 'Júpiter', 'Saturno', 'Marte'],
+        correctAnswer: 1,
+        explanation: 'Júpiter é o maior planeta do nosso sistema solar.'
+      },
+      {
+        id: 'c2',
+        text: 'O que é a fotossíntese?',
+        options: ['Respiração das plantas', 'Processo de produção de energia solar', 'Processo pelo qual as plantas transformam luz em energia química', 'Absorção de água'],
+        correctAnswer: 2,
+        explanation: 'A fotossíntese é o processo onde plantas usam luz, água e CO2 para criar nutrientes.'
+      },
+      {
+        id: 'c3',
+        text: 'Qual o nome do satélite natural da Terra?',
+        options: ['Marte', 'Sol', 'Lua', 'Vênus'],
+        correctAnswer: 2,
+        explanation: 'A Lua é o único satélite natural do planeta Terra.'
+      },
+      {
+        id: 'c4',
+        text: 'Qual gás é essencial para a respiração humana?',
+        options: ['Nitrogênio', 'Gás Carbônico', 'Oxigênio', 'Hidrogênio'],
+        correctAnswer: 2,
+        explanation: 'O oxigênio é o gás vital para a respiração celular de seres humanos e muitos outros organismos.'
+      },
+      {
+        id: 'c5',
+        text: 'Qual órgão é responsável por bombear o sangue no corpo humano?',
+        options: ['Pulmão', 'Cérebro', 'Coração', 'Fígado'],
+        correctAnswer: 2,
+        explanation: 'O coração é o músculo que funciona como uma bomba, distribuindo o sangue por todo o corpo.'
+      },
+      {
+        id: 'c6',
+        text: 'Qual é o estado físico da água a 0°C (ao nível do mar)?',
+        options: ['Líquido', 'Sólido', 'Gasoso', 'Plasma'],
+        correctAnswer: 1,
+        explanation: 'A 0°C a água atinge seu ponto de fusão/solidificação, tornando-se gelo (estado sólido).'
+      }
+    ]
+  },
+  {
     id: 'História',
     icon: 'History',
     color: 'bg-amber-600',
@@ -433,6 +492,10 @@ export const SUBJECTS_DATA: SubjectData[] = [
       {
         title: 'Termodinâmica',
         content: 'Estuda as relações entre calor, trabalho e energia.'
+      },
+      {
+        title: 'Introdução à Física Quântica',
+        content: 'Explora fenômenos em escalas atômicas. Os pilares incluem a quantização da energia (pacotes discretos chamados quanta), o Princípio da Incerteza de Heisenberg (limite de precisão entre posição e momento) e a dualidade onda-partícula (partículas comportando-se como ondas e vice-versa).'
       }
     ],
     questions: [
@@ -866,6 +929,62 @@ export const SUBJECTS_DATA: SubjectData[] = [
         options: ['Claude Monet', 'Salvador Dalí', 'Pablo Picasso', 'Vincent van Gogh'],
         correctAnswer: 2,
         explanation: 'Picasso foi o principal expoente do Cubismo, que fragmenta a realidade em formas geométricas.'
+      }
+    ]
+  },
+  {
+    id: 'Orientação de TCC',
+    icon: 'BookOpen',
+    color: 'bg-blue-600',
+    summaries: [
+      {
+        title: 'Estrutura de um TCC',
+        content: 'Um TCC divide-se em elementos pré-textuais (capa, resumo, sumário), textuais (introdução, desenvolvimento, conclusão) e pós-textuais (referências, anexos).'
+      },
+      {
+        title: 'Pesquisa Bibliográfica para TCC',
+        content: 'Consiste na busca por livros, artigos científicos e teses em bases confiáveis (Google Acadêmico, Scielo) para fundamentar teoricamente o trabalho.'
+      },
+      {
+        title: 'Formatação ABNT para TCC',
+        content: 'Regras da Associação Brasileira de Normas Técnicas que definem margens (3cm superior/esquerda, 2cm inferior/direita), fontes (Arial/Times 12) e citações.'
+      }
+    ],
+    questions: [
+      {
+        id: 'tcc1',
+        text: 'Qual a ordem correta dos elementos textuais de um TCC?',
+        options: ['Sumário, Introdução, Conclusão', 'Introdução, Desenvolvimento, Conclusão', 'Capa, Introdução, Referências', 'Metodologia, Resultados, Capa'],
+        correctAnswer: 1,
+        explanation: 'Os elementos textuais são o corpo do trabalho: Introdução, Desenvolvimento e Conclusão.'
+      },
+      {
+        id: 'tcc2',
+        text: 'O que faz parte dos elementos pré-textuais?',
+        options: ['Capa, Resumo e Sumário', 'Introdução e Referências', 'Anexos e Apêndices', 'Discussão dos resultados'],
+        correctAnswer: 0,
+        explanation: 'Elementos pré-textuais antecedem o texto principal e ajudam na identificação e organização.'
+      },
+      {
+        id: 'tcc3',
+        text: 'Qual norma é comumente utilizada no Brasil para formatação acadêmica?',
+        options: ['APA', 'Vancouver', 'ABNT', 'MLA'],
+        correctAnswer: 2,
+        explanation: 'A ABNT (Associação Brasileira de Normas Técnicas) é a principal referência para trabalhos acadêmicos no Brasil.'
+      },
+      {
+        id: 'tcc4',
+        text: 'Onde devem constar detalhadamente todas as obras citadas no TCC?',
+        options: ['No Sumário', 'No Glossário', 'Nas Referências Bibliográficas', 'Na Introdução'],
+        correctAnswer: 2,
+        explanation: 'As Referências Bibliográficas listam todas as fontes consultadas e citadas para garantir crédito aos autores.'
+      },
+      {
+        id: 'tcc5',
+        text: 'Qual a finalidade da Introdução em um TCC?',
+        options: ['Apresentar os resultados finais', 'Listar os livros consultados', 'Apresentar o tema, o problema e os objetivos', 'Agradecer aos professores'],
+        correctAnswer: 2,
+        explanation: 'A introdução contextualiza o leitor, apresentando o que será pesquisado e por quê.'
       }
     ]
   }

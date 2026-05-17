@@ -44,7 +44,8 @@ import {
   Target,
   Clock,
   Plus,
-  ArrowLeft
+  ArrowLeft,
+  Microscope
 } from 'lucide-react';
 import { GoogleGenAI, Type } from "@google/genai";
 import { jsPDF } from "jspdf";
@@ -70,10 +71,11 @@ const ICON_MAP: Record<string, any> = {
   Lightbulb,
   Users,
   Languages,
-  Palette
+  Palette,
+  Microscope
 };
 
-const CORE_SUBJECTS = ['Matemática', 'Português', 'História', 'Geografia', 'Biologia', 'Física', 'Química'];
+const CORE_SUBJECTS = ['Matemática', 'Português', 'Ciências', 'História', 'Geografia', 'Biologia', 'Física', 'Química', 'Orientação de TCC'];
 
 const Mermaid = ({ content }: { content: string }) => {
   const ref = useRef<HTMLDivElement>(null);
@@ -143,7 +145,17 @@ export default function App() {
     
     const savedSubjects = localStorage.getItem('estudo_facil_subjects');
     if (savedSubjects) {
-      setSubjects(JSON.parse(savedSubjects));
+      const parsed = JSON.parse(savedSubjects);
+      // Merge: keep saved data for existing subjects, add new ones from SUBJECTS_DATA
+      const merged = [...parsed];
+      SUBJECTS_DATA.forEach(s => {
+        if (!merged.find(m => m.id === s.id)) {
+          merged.push(s);
+        }
+      });
+      setSubjects(merged);
+    } else {
+      setSubjects(SUBJECTS_DATA);
     }
 
     const savedTheme = localStorage.getItem('estudo_facil_theme') as 'light' | 'dark';

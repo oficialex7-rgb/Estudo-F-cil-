@@ -1,4 +1,4 @@
-export type Subject = 'Matemática' | 'Português' | 'História' | 'Geografia' | 'Biologia' | 'Física' | 'Química' | 'Filosofia' | 'Sociologia' | 'Inglês' | 'Espanhol' | 'Artes';
+export type Subject = 'Matemática' | 'Português' | 'Ciências' | 'História' | 'Geografia' | 'Biologia' | 'Física' | 'Química' | 'Filosofia' | 'Sociologia' | 'Inglês' | 'Espanhol' | 'Artes' | 'Orientação de TCC';
 
 export interface Question {
   id: string;
