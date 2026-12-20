@@ -52,6 +52,8 @@ import { jsPDF } from "jspdf";
 import { SubjectData, ViewState, Subject, Question, ChatMessage, StudyGoal, StudyPlan, ActiveQuizSession, QuizSessionResult, RichQuestion } from './types';
 import { SUBJECTS_DATA, STUDY_TIPS } from './constants';
 import { SubjectHub } from './components/SubjectHub';
+import { PWAInstallButton } from './components/PWAInstallButton';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { EnhancedSubject, isEnhancedSubject, getModulesForSubject, getAllTopicsForSubject, getQuestionsForSubject } from './data';
 
 /**
@@ -787,7 +789,9 @@ Cada questão deve ter 5 alternativas, correctAnswer (índice 0 a 4), difficulty
             <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">EstudoFácil</h1>
           </div>
           
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3">
+            <PWAInstallButton variant="header" />
+
             <button
               onClick={() => setView('roadmap')}
               className={`p-2 rounded-xl transition-all ${view === 'roadmap' ? 'bg-blue-600 text-white shadow-md' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
@@ -1016,6 +1020,8 @@ Cada questão deve ter 5 alternativas, correctAnswer (índice 0 a 4), difficulty
                     })}
                   </div>
                 </div>
+
+                <PWAInstallButton variant="banner" />
               </div>
             </motion.div>
           )}
@@ -1780,6 +1786,8 @@ Cada questão deve ter 5 alternativas, correctAnswer (índice 0 a 4), difficulty
           </div>
         </div>
       </footer>
+
+      <OfflineIndicator />
     </div>
   );
 }

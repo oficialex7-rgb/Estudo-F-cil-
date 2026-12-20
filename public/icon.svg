@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="EstudoFácil">
+  <defs>
+    <clipPath id="rounded">
+      <rect width="512" height="512" rx="108" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#rounded)">
+    <rect width="512" height="512" fill="#1d63e6" />
+    <polygon points="512,0 512,512 0,512" fill="#3538b8" />
+    <g fill="#ffffff">
+      <polygon points="256,118 394,180 256,242 118,180" />
+      <rect x="352" y="190" width="12" height="58" rx="4" />
+      <circle cx="358" cy="252" r="9" />
+      <path d="M174,218 L256,256 L338,218 L338,266 L256,304 L174,266 Z" />
+      <path d="M148,274 C188,266 226,282 248,308 L248,392 C226,374 188,366 148,376 Z" />
+      <path d="M364,274 C324,266 286,282 264,308 L264,392 C286,374 324,366 364,376 Z" />
+    </g>
+  </g>
+</svg>
