@@ -49,8 +49,10 @@ import {
 } from 'lucide-react';
 import { GoogleGenAI, Type } from "@google/genai";
 import { jsPDF } from "jspdf";
-import { SubjectData, ViewState, Subject, Question, ChatMessage, StudyGoal, StudyPlan } from './types';
+import { SubjectData, ViewState, Subject, Question, ChatMessage, StudyGoal, StudyPlan, ActiveQuizSession, QuizSessionResult, RichQuestion } from './types';
 import { SUBJECTS_DATA, STUDY_TIPS } from './constants';
+import { SubjectHub } from './components/SubjectHub';
+import { EnhancedSubject, isEnhancedSubject, getModulesForSubject, getAllTopicsForSubject, getQuestionsForSubject } from './data';
 
 /**
  * ⚠️ AVISO DE SEGURANÇA:
@@ -127,6 +129,15 @@ export default function App() {
   const [studyGoals, setStudyGoals] = useState<StudyGoal[]>([]);
   const [studyPlan, setStudyPlan] = useState<StudyPlan | null>(null);
   const [isGeneratingPlan, setIsGeneratingPlan] = useState(false);
+  const [studiedTopics, setStudiedTopics] = useState<string[]>([]);
+  const [activeRichSession, setActiveRichSession] = useState<ActiveQuizSession | null>(null);
+  const [perfHistory, setPerfHistory] = useState<QuizSessionResult[]>([]);
+  const [extraRichQuestions, setExtraRichQuestions] = useState<Record<EnhancedSubject, RichQuestion[]>>({
+    'Matemática': [],
+    'Física': []
+  });
+  const [isGeneratingRich, setIsGeneratingRich] = useState(false);
+  const [richGenError, setRichGenError] = useState<string | null>(null);
 
   useEffect(() => {
     mermaid.initialize({
@@ -176,6 +187,36 @@ export default function App() {
     const savedPlan = localStorage.getItem('estudo_facil_plan');
     if (savedPlan) {
       setStudyPlan(JSON.parse(savedPlan));
+    }
+
+    try {
+      const savedStudied = localStorage.getItem('estudo_facil_studied_topics_v1');
+      if (savedStudied) {
+        const parsed = JSON.parse(savedStudied);
+        if (Array.isArray(parsed)) setStudiedTopics(parsed);
+      }
+
+      const savedSession = localStorage.getItem('estudo_facil_active_session_v1');
+      if (savedSession) {
+        setActiveRichSession(JSON.parse(savedSession));
+      }
+
+      const savedPerf = localStorage.getItem('estudo_facil_perf_history_v1');
+      if (savedPerf) {
+        const parsed = JSON.parse(savedPerf);
+        if (Array.isArray(parsed)) setPerfHistory(parsed);
+      }
+
+      const savedExtra = localStorage.getItem('estudo_facil_extra_rich_questions_v1');
+      if (savedExtra) {
+        const parsed = JSON.parse(savedExtra);
+        setExtraRichQuestions({
+          'Matemática': Array.isArray(parsed?.['Matemática']) ? parsed['Matemática'] : [],
+          'Física': Array.isArray(parsed?.['Física']) ? parsed['Física'] : []
+        });
+      }
+    } catch (err) {
+      console.error('Erro ao carregar progresso salvo:', err);
     }
 
     // Seleciona uma dica baseada no dia do ano
@@ -528,9 +569,172 @@ export default function App() {
     localStorage.setItem('estudo_facil_goals', JSON.stringify(newGoals));
   };
 
+  const handleToggleStudied = (topicId: string) => {
+    setStudiedTopics(prev => {
+      const updated = prev.includes(topicId)
+        ? prev.filter(id => id !== topicId)
+        : [...prev, topicId];
+      localStorage.setItem('estudo_facil_studied_topics_v1', JSON.stringify(updated));
+      return updated;
+    });
+  };
+
+  const handleSaveActiveSession = (session: ActiveQuizSession | null) => {
+    setActiveRichSession(session);
+    if (session) {
+      localStorage.setItem('estudo_facil_active_session_v1', JSON.stringify(session));
+    } else {
+      localStorage.removeItem('estudo_facil_active_session_v1');
+    }
+  };
+
+  const handleRecordResult = (result: QuizSessionResult) => {
+    setPerfHistory(prev => {
+      const updated = [result, ...prev].slice(0, 100);
+      localStorage.setItem('estudo_facil_perf_history_v1', JSON.stringify(updated));
+      return updated;
+    });
+    saveProgress(result.subject, result.correctCount);
+  };
+
+  const handleClearSubjectHistory = (subj: EnhancedSubject) => {
+    setPerfHistory(prev => {
+      const updated = prev.filter(r => r.subject !== subj);
+      localStorage.setItem('estudo_facil_perf_history_v1', JSON.stringify(updated));
+      return updated;
+    });
+  };
+
+  const generateMoreRichQuestions = async (subj: EnhancedSubject) => {
+    if (isGeneratingRich) return;
+    setIsGeneratingRich(true);
+    setRichGenError(null);
+
+    try {
+      const apiKey = (process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== "MY_GEMINI_API_KEY" && process.env.GEMINI_API_KEY !== "undefined")
+        ? process.env.GEMINI_API_KEY
+        : FALLBACK_API_KEY;
+
+      const isInvalid = !apiKey || apiKey === "" || apiKey === "MY_GEMINI_API_KEY" || apiKey.includes("YOUR_API_KEY");
+      if (isInvalid) {
+        throw new Error("API_KEY_MISSING");
+      }
+
+      const genAI = new GoogleGenAI({ apiKey });
+      const topics = getAllTopicsForSubject(subj);
+      const topicsList = topics.map(t => `${t.id}: ${t.title}`).join(' | ');
+      const existingRecent = [...getQuestionsForSubject(subj), ...(extraRichQuestions[subj] || [])]
+        .slice(-12)
+        .map(q => q.text)
+        .join(' || ');
+
+      const aiPrompt = `Gere 5 questões INÉDITAS de múltipla escolha de ${subj} no padrão ENEM/Vestibular/Concurso para Ensino Médio.
+Use fórmulas em LaTeX entre $...$ (ex: $v = \\frac{\\Delta s}{\\Delta t}$) e verifique TODOS os cálculos matematicamente antes de responder.
+Escolha o topicId exatamente desta lista: ${topicsList}.
+Não repita os enunciados recentes: ${existingRecent}.
+Cada questão deve ter 5 alternativas, correctAnswer (índice 0 a 4), difficulty ('easy', 'medium' ou 'hard'), examStyle ('ENEM', 'Vestibular', 'Concurso' ou 'Escolar'), explanation clara e calculationSteps (array de passos em strings com LaTeX quando houver cálculo).`;
+
+      const response = await genAI.models.generateContent({
+        model: "gemini-3-flash-preview",
+        contents: aiPrompt,
+        config: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: Type.ARRAY,
+            items: {
+              type: Type.OBJECT,
+              properties: {
+                topicId: { type: Type.STRING },
+                difficulty: { type: Type.STRING },
+                examStyle: { type: Type.STRING },
+                text: { type: Type.STRING },
+                options: { type: Type.ARRAY, items: { type: Type.STRING } },
+                correctAnswer: { type: Type.NUMBER },
+                explanation: { type: Type.STRING },
+                calculationSteps: { type: Type.ARRAY, items: { type: Type.STRING } }
+              },
+              required: ["topicId", "difficulty", "examStyle", "text", "options", "correctAnswer", "explanation", "calculationSteps"]
+            }
+          }
+        }
+      });
+
+      if (!response.text) throw new Error("EMPTY_RESPONSE");
+      const parsed = JSON.parse(response.text);
+      if (!Array.isArray(parsed) || parsed.length === 0) throw new Error("INVALID_FORMAT");
+
+      const modules = getModulesForSubject(subj);
+      const topicLookup = new Map<string, { moduleId: string; topicTitle: string }>();
+      modules.forEach(m => {
+        m.topics.forEach(t => {
+          topicLookup.set(t.id, { moduleId: m.id, topicTitle: t.title });
+        });
+      });
+
+      const validDifficulties = new Set(['easy', 'medium', 'hard']);
+      const validStyles = new Set(['ENEM', 'Vestibular', 'Concurso', 'Escolar']);
+      const fallbackTopic = modules[0].topics[0];
+      const timestamp = Date.now();
+
+      const sanitized: RichQuestion[] = parsed
+        .filter((item: any) => item && typeof item.text === 'string' && Array.isArray(item.options) && item.options.length >= 4)
+        .map((item: any, idx: number) => {
+          const matched = topicLookup.get(item.topicId);
+          const resolvedTopicId = matched ? item.topicId : fallbackTopic.id;
+          const resolvedModuleId = matched ? matched.moduleId : modules[0].id;
+          const resolvedTopicTitle = matched ? matched.topicTitle : fallbackTopic.title;
+          const maxIdx = item.options.length - 1;
+          const safeAnswer = Math.min(Math.max(0, Math.round(Number(item.correctAnswer) || 0)), maxIdx);
+
+          return {
+            id: `ai-${subj === 'Matemática' ? 'mat' : 'fis'}-${timestamp}-${idx}`,
+            subject: subj,
+            moduleId: resolvedModuleId,
+            topicId: resolvedTopicId,
+            topicTitle: resolvedTopicTitle,
+            difficulty: validDifficulties.has(item.difficulty) ? item.difficulty : 'medium',
+            examStyle: validStyles.has(item.examStyle) ? item.examStyle : 'ENEM',
+            text: item.text,
+            options: item.options,
+            correctAnswer: safeAnswer,
+            explanation: item.explanation || '',
+            calculationSteps: Array.isArray(item.calculationSteps) ? item.calculationSteps : []
+          } as RichQuestion;
+        });
+
+      if (sanitized.length === 0) throw new Error("INVALID_FORMAT");
+
+      setExtraRichQuestions(prev => {
+        const updated = {
+          ...prev,
+          [subj]: [...(prev[subj] || []), ...sanitized]
+        };
+        localStorage.setItem('estudo_facil_extra_rich_questions_v1', JSON.stringify(updated));
+        return updated;
+      });
+    } catch (error: any) {
+      console.error("Erro ao gerar questões avançadas:", error);
+      if (error.message === "API_KEY_MISSING") {
+        setRichGenError("A chave API não foi encontrada. Configure GEMINI_API_KEY nos Secrets e reinicie.");
+      } else if (error.message?.includes("online") || !navigator.onLine) {
+        setRichGenError("Você parece estar offline. Verifique sua conexão.");
+      } else {
+        setRichGenError("Não foi possível gerar novas questões agora. Tente novamente em instantes.");
+      }
+    } finally {
+      setIsGeneratingRich(false);
+    }
+  };
+
   const handleSubjectSelect = (subject: SubjectData) => {
     setSelectedSubject(subject);
-    setView('summary');
+    setRichGenError(null);
+    if (isEnhancedSubject(subject.id)) {
+      setView('subject-hub');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      setView('summary');
+    }
   };
 
   const startQuiz = () => {
@@ -703,7 +907,20 @@ export default function App() {
                 <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
                   {subjects.filter(s => CORE_SUBJECTS.includes(s.id)).map((subject) => {
                     const Icon = ICON_MAP[subject.icon];
+                    const enhancedId = isEnhancedSubject(subject.id) ? subject.id : null;
+                    const enhancedModules = enhancedId ? getModulesForSubject(enhancedId) : [];
+                    const enhancedTopics = enhancedId ? getAllTopicsForSubject(enhancedId) : [];
+                    const enhancedTotalQ = enhancedId
+                      ? getQuestionsForSubject(enhancedId).length + (extraRichQuestions[enhancedId]?.length || 0)
+                      : 0;
+                    const completedTopicsCount = enhancedId
+                      ? enhancedTopics.filter(t => studiedTopics.includes(t.id)).length
+                      : 0;
+                    const hasActive = enhancedId !== null && activeRichSession?.subject === enhancedId;
                     const subjectProgress = progress[subject.id] || 0;
+                    const progressPercent = enhancedId
+                      ? (enhancedTopics.length > 0 ? (completedTopicsCount / enhancedTopics.length) * 100 : 0)
+                      : (subject.questions.length > 0 ? (subjectProgress / subject.questions.length) * 100 : 0);
                     
                     return (
                       <motion.div
@@ -711,26 +928,35 @@ export default function App() {
                         whileHover={{ y: -4 }}
                         whileTap={{ scale: 0.98 }}
                         onClick={() => handleSubjectSelect(subject)}
-                        className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl dark:hover:shadow-blue-900/10 hover:border-blue-200 dark:hover:border-blue-800 transition-all cursor-pointer group relative overflow-hidden"
+                        className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl dark:hover:shadow-blue-900/10 hover:border-blue-200 dark:hover:border-blue-800 transition-all cursor-pointer group relative overflow-hidden flex flex-col"
                       >
                         <div className={`w-12 h-12 ${subject.color} rounded-xl flex items-center justify-center text-white mb-4 shadow-inner`}>
                           <Icon size={24} />
                         </div>
                         <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-1">{subject.id}</h3>
                         <p className="text-slate-500 dark:text-slate-400 text-sm mb-4">
-                          {subject.summaries.length} resumos • {subject.questions.length} exercícios
+                          {enhancedId
+                            ? `${enhancedModules.length} módulos · ${enhancedTopics.length} temas · ${enhancedTotalQ} questões`
+                            : `${subject.summaries.length} resumos • ${subject.questions.length} exercícios`}
                         </p>
+                        {hasActive && (
+                          <p className="text-xs font-bold text-blue-600 dark:text-blue-400 mb-3">
+                            Sessão em andamento · continuar
+                          </p>
+                        )}
                         
                         <div className="flex items-center justify-between mt-auto">
                           <div className="flex items-center gap-2">
                             <div className="w-24 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                               <div 
-                                className="h-full bg-blue-500" 
-                                style={{ width: `${(subjectProgress / subject.questions.length) * 100}%` }}
+                                className="h-full bg-blue-500 transition-all" 
+                                style={{ width: `${Math.min(100, progressPercent)}%` }}
                               />
                             </div>
-                            <span className="text-xs font-bold text-slate-400 dark:text-slate-500">
-                              {subjectProgress}/{subject.questions.length}
+                            <span className="text-xs font-bold text-slate-400 dark:text-slate-500 tabular-nums">
+                              {enhancedId
+                                ? `${completedTopicsCount}/${enhancedTopics.length}`
+                                : `${subjectProgress}/${subject.questions.length}`}
                             </span>
                           </div>
                           <ArrowRight size={18} className="text-slate-300 dark:text-slate-700 group-hover:text-blue-500 group-hover:translate-x-1 transition-all" />
@@ -791,6 +1017,31 @@ export default function App() {
                   </div>
                 </div>
               </div>
+            </motion.div>
+          )}
+
+          {view === 'subject-hub' && selectedSubject && isEnhancedSubject(selectedSubject.id) && (
+            <motion.div
+              key={`subject-hub-${selectedSubject.id}`}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+            >
+              <SubjectHub
+                subject={selectedSubject.id}
+                studiedTopics={studiedTopics}
+                onToggleStudied={handleToggleStudied}
+                activeSession={activeRichSession}
+                onSaveSession={handleSaveActiveSession}
+                perfHistory={perfHistory}
+                onRecordResult={handleRecordResult}
+                onClearSubjectHistory={handleClearSubjectHistory}
+                extraQuestions={extraRichQuestions[selectedSubject.id] || []}
+                onGenerateAIQuestions={() => generateMoreRichQuestions(selectedSubject.id as EnhancedSubject)}
+                isGeneratingAI={isGeneratingRich}
+                aiGenError={richGenError}
+                onBackToDashboard={resetToDashboard}
+              />
             </motion.div>
           )}
 
